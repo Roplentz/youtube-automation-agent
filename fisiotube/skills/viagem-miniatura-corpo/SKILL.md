@@ -1,9 +1,9 @@
 ---
 name: "viagem-miniatura-corpo"
-description: "Cria um Reel educativo em que o Rodrigo, miniaturizado, viaja dentro do corpo explicando um mecanismo clínico: roteiro, personagem, narração e falas com o clone, tomadas de IA e montagem com rótulos e fontes."
+description: "Miniatura Rodrigo cria um Reel educativo em que o Rodrigo, miniaturizado, viaja dentro do corpo explicando um mecanismo clínico: roteiro, personagem, narração e falas com o clone, tomadas de IA e montagem com rótulos e fontes."
 ---
 
-# Viagem miniatura pelo corpo
+# Miniatura Rodrigo
 
 Formato: o Rodrigo encolhe, entra no corpo e mostra por dentro o que acontece (como uma lesão nasce, onde um recurso físico age). Vídeo vertical 1080x1920, de 60 a 90 s.
 - **Fora do corpo** (abertura, frase de virada e CTA): ele aparece falando, gravado de verdade ou gerado com o clone a partir da foto e da voz clonada.
@@ -78,7 +78,7 @@ node fisiotube/conteudo20-cli.js render-viagem <pasta> viagem.json --previa 3,17
 node fisiotube/conteudo20-cli.js render-viagem <pasta> viagem.json               # exige revisado: true em todas as cenas
 ```
 
-Contrato e exemplo real: `fisiotube/conteudo20/README.md` (seção "Formato viagem miniatura") e `fisiotube/conteudo20/exemplo/viagem_iceberg.json`.
+Contrato e exemplo real: `fisiotube/conteudo20/README.md` (seção "Formato Miniatura Rodrigo") e `fisiotube/conteudo20/exemplo/viagem_iceberg.json`.
 
 ## Checklist
 - [ ] Rosto reconhecível e um só Rodrigo por tomada
