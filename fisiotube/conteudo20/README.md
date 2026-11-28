@@ -162,7 +162,7 @@ Fluxo usado no exemplo `exemplo/ozempic/` (Ozempic, massa magra e EECI):
 
 Ao publicar, ative o rótulo de conteúdo feito com IA da plataforma. Confirme o direito de imagem de quem aparece nos vídeos de apoio.
 
-## Formato viagem miniatura
+## Formato Miniatura Rodrigo
 
 O apresentador encolhe, entra no corpo e mostra por dentro como um mecanismo clínico acontece (exemplo: `exemplo/viagem_iceberg.json`, lesão por pressão, estimulação elétrica neuromuscular e laser).
 
