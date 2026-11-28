@@ -1,4 +1,4 @@
-"""Render do formato "viagem miniatura" — 1080x1920, 30 fps.
+"""Render do formato "Miniatura Rodrigo" — 1080x1920, 30 fps.
 
 Lê, na pasta de trabalho: o roteiro (viagem.json), plano.json (saída de `sync-viagem`), words.json
 (transcrição da narração) e a narração (narracao.arquivo). Cada cena usa o seu `clip`:
