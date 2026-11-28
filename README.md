@@ -17,6 +17,12 @@ It researches topics, writes scripts, generates narration and visuals, assembles
 
 *Screenshots use sample data so every panel is populated. Regenerate them with `npm run docs:screenshots`.*
 
+## FisioTube · Conteúdo 2.0
+
+Para produzir um Reel no formato **Miniatura Rodrigo**, com o apresentador dentro do corpo, use a branch `feature/fisiotube-scientific-core`. O exemplo de lesão por pressão reúne o roteiro, as referências e os prompts por cena. O guia descreve a preparação da narração, a sincronização e a montagem.
+
+[Guia de produção](https://github.com/Roplentz/youtube-automation-agent/blob/feature/fisiotube-scientific-core/fisiotube/skills/viagem-miniatura-corpo/SKILL.md) · [Roteiro do iceberg](https://github.com/Roplentz/youtube-automation-agent/blob/feature/fisiotube-scientific-core/fisiotube/conteudo20/exemplo/viagem_iceberg.json) · [PR de integração](https://github.com/Roplentz/youtube-automation-agent/pull/13)
+
 ## Why it's different
 
 - **You approve before anything is published.** Finished videos wait for fact review, media-rights confirmation, and your approval. Turning on autonomy doesn't skip those checks.
