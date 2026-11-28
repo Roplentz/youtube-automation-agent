@@ -2,7 +2,7 @@
 import json, os, subprocess, sys, tempfile, unittest
 
 sys.path.insert(0, os.path.dirname(__file__))
-from gate import check_roteiro, check_storyboard  # noqa: E402
+from gate import check_roteiro, check_storyboard, check_viagem  # noqa: E402
 
 OK = {'publishingEnabled': False, 'scientificReviewRequired': True, 'references': [{'pmid': '123'}]}
 
@@ -25,6 +25,17 @@ class GateTest(unittest.TestCase):
     def test_storyboard_claims_need_sources(self):
         doc = {**OK, 'cenas': [{'id': 'c1', 'revisado': True, 'claims': [{'text': 'x', 'pmids': []}]}]}
         self.assertTrue(check_storyboard(doc))
+
+    def test_viagem_blocks_paid_generation_and_unsourced_claims(self):
+        base = {**OK, 'formato': 'viagem', 'paidGenerationEnabled': False}
+        ok = {**base, 'cenas': [{'id': 'T1', 'revisado': True, 'claims': [{'text': 'x', 'pmids': ['123']},
+                                                                         {'text': 'y', 'fonte_oficial': {'titulo': 'Anvisa'}}]}]}
+        self.assertEqual(check_viagem(ok), [])
+        bad = {**base, 'paidGenerationEnabled': True, 'cenas': [{'id': 'T1', 'claims': [{'text': 'z', 'pmids': ['9']}]}]}
+        errors = check_viagem(bad)
+        self.assertIn('paidGenerationEnabled must be false', errors)
+        self.assertTrue(any('pending human review' in e for e in errors))
+        self.assertTrue(any('traceable source' in e for e in errors))
 
     def test_enforce_exits_with_error(self):
         here = os.path.dirname(os.path.abspath(__file__))
