@@ -12,6 +12,10 @@
 //   validate-v2 <roteiro.json>          formato v2 (6 tipos de tela alternados)
 //   render-v2 <pasta> [roteiro.json] [--sem-html]   exige roteiro revisado + os vídeos citados em clip
 //   cards <pasta> [roteiro.json]         só gera os cards em HTML (prova, dados) em <pasta>/_cards para conferir o visual
+//   validate-viagem <viagem.json>        formato viagem miniatura (apresentador miniaturizado dentro do corpo)
+//   prompts-viagem <viagem.json> [--resolucao 720p|1080p] [--out prompts.md]   prompts das tomadas + narração + créditos estimados
+//   sync-viagem <viagem.json> <words.json> [--out plano.json]   início de cada cena e de cada rótulo na narração
+//   render-viagem <pasta> [viagem.json] [--previa 3,11,30]   exige roteiro revisado (prévias de quadros, não)
 const fs=require('fs');
 const path=require('path');
 const {spawnSync}=require('child_process');
@@ -23,6 +27,7 @@ const {nivelReferencia}=require('./evidencia');
 const {conferir}=require('./conteudo20/conferencia');
 const {corrigirTranscricao}=require('./conteudo20/transcricao');
 const {renderCards,cenasHtml}=require('./conteudo20/cards/render-cards');
+const viagem=require('./conteudo20/viagem');
 
 const RENDER_DIR=path.join(__dirname,'conteudo20','render');
 const readJson=f=>JSON.parse(fs.readFileSync(f,'utf8'));
@@ -133,8 +138,43 @@ async function main(argv=process.argv.slice(2)){
   }
   python('render_v2.py',[file],dir);
   console.log('Vídeo gerado como RASCUNHO. Revisão humana obrigatória antes de qualquer publicação.');
+ }else if(cmd==='validate-viagem'){
+  const v=viagem.validateViagem(readJson(pos[0]));
+  console.log(JSON.stringify(v,null,2));
+  if(!v.ok) process.exitCode=1;
+ }else if(cmd==='prompts-viagem'){
+  if(!pos[0]) throw new Error('Usage: prompts-viagem <viagem.json> [--resolucao 720p|1080p] [--out prompts.md]');
+  const doc=readJson(pos[0]);const v=viagem.validateViagem(doc);
+  if(!v.ok) throw new Error('Roteiro inválido:\n- '+v.errors.join('\n- '));
+  const plan=viagem.buildPrompts(doc,{resolucao:typeof opt.resolucao==='string'?opt.resolucao:'720p'});
+  const out=typeof opt.out==='string'?opt.out:'prompts.md';
+  fs.writeFileSync(out,viagem.promptsMarkdown(doc,plan));
+  writeJson(out.replace(/\.md$/,'')+'.json',plan);
+  console.log(`Prompts -> ${out} (${plan.tomadas.length} tomadas, ≈ ${plan.creditos_tomadas} créditos; narração ≈ ${plan.creditos_tts}).`);
+  console.log('Nada foi gerado: aprove o custo e gere fora do código.');
+  for(const w of v.warnings) console.warn('Aviso: '+w);
+ }else if(cmd==='sync-viagem'){
+  if(pos.length<2) throw new Error('Usage: sync-viagem <viagem.json> <words.json> [--out plano.json]');
+  const doc=readJson(pos[0]);
+  const {words}=corrigirTranscricao(readJson(pos[1]),doc.correcoes_transcricao);
+  const plano=viagem.planScenes(doc,words);
+  const out=typeof opt.out==='string'?opt.out:'plano.json';
+  writeJson(out,plano);
+  console.log(`plano.json -> ${out} (${plano.cenas.length} cenas, ${plano.duracao.toFixed(1)} s)`);
+  if(plano.naoEncontrados.length){console.warn('Não encontrados na narração (ajuste o roteiro):');for(const x of plano.naoEncontrados) console.warn(`  ${x.cena}: "${x.palavra}"`);process.exitCode=3;}
+ }else if(cmd==='render-viagem'){
+  const dir=path.resolve(pos[0]||'.');const file=pos[1]||'viagem.json';
+  const doc=readJson(path.join(dir,file));
+  for(const f of ['plano.json','words.json',doc.narracao?.arquivo||'narracao.mp3']) if(!fs.existsSync(path.join(dir,f))) throw new Error(`Falta ${f} na pasta`);
+  if(typeof opt.previa==='string'){
+   python('render_viagem.py',[file,'--previa',...opt.previa.split(',')],dir);
+   return;
+  }
+  viagem.assertRenderableViagem(doc);
+  python('render_viagem.py',[file],dir);
+  console.log('Vídeo gerado como RASCUNHO. Revisão humana obrigatória antes de qualquer publicação.');
  }else{
-  console.error('Commands: storyboard | referencias | conferir | corrigir | cards | validate | transcribe | sync | render | validate-v2 | render-v2');process.exitCode=2;
+  console.error('Commands: storyboard | referencias | conferir | corrigir | cards | validate | transcribe | sync | render | validate-v2 | render-v2 | validate-viagem | prompts-viagem | sync-viagem | render-viagem');process.exitCode=2;
  }
 }
 

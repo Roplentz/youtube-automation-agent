@@ -161,3 +161,54 @@ Fluxo usado no exemplo `exemplo/ozempic/` (Ozempic, massa magra e EECI):
 7. **Revisão e render:** prévias de quadros, revisão humana (`revisado: true`) e `render`.
 
 Ao publicar, ative o rótulo de conteúdo feito com IA da plataforma. Confirme o direito de imagem de quem aparece nos vídeos de apoio.
+
+## Formato viagem miniatura
+
+O apresentador encolhe, entra no corpo e mostra por dentro como um mecanismo clínico acontece (exemplo: `exemplo/viagem_iceberg.json`, lesão por pressão, estimulação elétrica neuromuscular e laser).
+
+- **Fora do corpo** (cenas `fala`: abertura, frase de virada e CTA, de 15 a 20 s no total): gravação real ou o clone do apresentador gerado a partir do retrato e da voz clonada (`bytedance-omnihuman-v1.5` ou `creatify-aurora`). Lipsync sobre vídeo antigo não é usado: a boca tremia e perdia a sincronia.
+- **Dentro do corpo** (cenas `tomada`): vídeo de IA em que o apresentador anda, aponta e reage, com a narração em off. Sem boca na tela, não há lipsync para errar.
+
+```
+viagem.json ──prompts-viagem──▶ prompts.md (+ créditos estimados) ──geração aprovada, fora do código──▶ tomadas/*.mp4
+     │                                                                                                    │
+     └── narração (voz clonada) ──transcribe──▶ words.json ──sync-viagem──▶ plano.json ──render-viagem──▶ rascunho MP4
+```
+
+| Comando | O que faz |
+|---|---|
+| `validate-viagem viagem.json` | Valida contrato e travas; avisa sobre siglas na narração (prefira o termo por extenso), falas longas demais e fontes fora do PubMed. |
+| `prompts-viagem viagem.json [--resolucao 720p\|1080p] [--out prompts.md]` | Monta o prompt de cada tomada (personagem fixo, `Only one person in the scene.` e estilo mestre), o texto da narração e os créditos estimados. **Não gera nada.** |
+| `transcribe narracao.mp3 words.json` | Transcrição palavra a palavra (local). |
+| `sync-viagem viagem.json words.json` | Início de cada cena (primeiras palavras da narração) e de cada rótulo (palavra-gatilho). Gatilho ausente é reportado (exit 3). |
+| `render-viagem <pasta> [viagem.json] [--previa 3,17,45]` | Prévia de quadros sem revisão; render completo só com todas as cenas `revisado: true`. |
+
+### Contrato
+
+```json
+{
+ "formato": "viagem", "publishingEnabled": false, "paidGenerationEnabled": false, "scientificReviewRequired": true,
+ "personagem": {"descricao": "roupa e aparência, igual em todo prompt", "retrato": "ref/retrato.jpg", "corpo_inteiro": "ref/corpo.jpg"},
+ "narracao": {"arquivo": "narracao.mp3"},
+ "cenas": [
+  {"id": "F1", "tipo": "fala", "modelo": "gravacao|bytedance-omnihuman-v1.5|creatify-aurora", "clip": "falas/F1.mp4",
+   "narracao": "texto falado", "overlays": [{"tipo": "titulo", "texto": "LESÃO POR PRESSÃO", "cor": "laranja", "y": 250}]},
+  {"id": "T1", "tipo": "tomada", "modelo": "kling-4", "duracao": 7, "clip": "tomadas/T1.mp4", "inicio_clip": 0,
+   "narracao": "Em 2021, …", "narracao_tts": "Em dois mil e vinte e um, …", "prompt": "o que acontece na cena (sem o personagem nem o estilo)",
+   "overlays": [{"tipo": "contador", "valor": 5165, "gatilho": "5", "y": 300}],
+   "claims": [{"text": "…", "pmids": ["123"]}], "rodape": "Autor et al. 2022", "revisado": false}
+ ],
+ "destaques": ["termos em laranja na legenda"], "references": [{"pmid": "123"}]
+}
+```
+
+- `overlays`: `titulo` (`texto`, `linha2`, `cor`, `seta`, `tamanho`), `pill`, `contador` (`valor`, `prefixo`, `sufixo`, `rotulo`), `selo` (`botao: true` para o CTA) e `cards` (`itens` com `titulo`, `sub` e `gatilho`). Todos aceitam `gatilho`, `x`, `y`; cores: `laranja`, `branco`, `verde`, `vermelho`.
+- `narracao_tts` (opcional) é o texto enviado à voz clonada, com números por extenso; `narracao` é o texto que a transcrição vai encontrar.
+- `claims` precisam de PMID listado em `references` ou de `fonte_oficial: {titulo, url}` (documento de governo, como a Anvisa), que gera aviso para conferência.
+- Sem `clip`, a cena vira placeholder com etiqueta vermelha na prévia: o vídeo continua assistível enquanto as tomadas não existem.
+
+### Geração das tomadas (fora do código)
+
+Este módulo não chama APIs pagas. Para gerar no ElevenLabs (Kling 4): anexe retrato e corpo inteiro ao flow, crie os nós de vídeo e ligue as fotos na porta `reference_images` (`connect_from` liga em start_frame/end_frame, o que está errado); confira que `generate_audio` está desligado; rode `estimate_only` e aprove o custo antes de cada lote; teste 2 tomadas em 720p, gere o resto em 720p para a prévia e leve só as aprovadas para 1080p. Custos observados em 27/11/2026: ≈ 950 créditos/s em 720p e ≈ 1.430/s em 1080p no Kling 4; ≈ 5,8 créditos por palavra de narração no `eleven_v4`.
+
+Passo a passo completo (com o clone nas falas): `fisiotube/skills/viagem-miniatura-corpo/SKILL.md`.

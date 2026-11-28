@@ -52,9 +52,26 @@ def check_roteiro(doc):
     return errors
 
 
+def check_viagem(doc):
+    errors = _base(doc)
+    if doc.get('formato') != 'viagem':
+        errors.append('formato must be viagem')
+    if doc.get('paidGenerationEnabled') is not False:
+        errors.append('paidGenerationEnabled must be false')
+    refs = _refs(doc)
+    for c in doc.get('cenas') or []:
+        for claim in c.get('claims') or []:
+            if claim.get('fonte_oficial', {}).get('titulo'):
+                continue
+            ids = [str(i) for i in claim.get('pmids') or []]
+            if not ids or not all(i in refs for i in ids):
+                errors.append(f"{c.get('id', '?')}: claim without traceable source: \"{claim.get('text', '')}\"")
+    return errors
+
+
 def enforce(path, kind):
     with open(path, encoding='utf-8') as f:
         doc = json.load(f)
-    errors = check_storyboard(doc) if kind == 'storyboard' else check_roteiro(doc)
+    errors = {'storyboard': check_storyboard, 'viagem': check_viagem}.get(kind, check_roteiro)(doc)
     if errors:
         sys.exit('Render bloqueado (' + path + '):\n- ' + '\n- '.join(errors))
