@@ -12,7 +12,7 @@
 //   validate-v2 <roteiro.json>          formato v2 (6 tipos de tela alternados)
 //   render-v2 <pasta> [roteiro.json] [--sem-html]   exige roteiro revisado + os vídeos citados em clip
 //   cards <pasta> [roteiro.json]         só gera os cards em HTML (prova, dados) em <pasta>/_cards para conferir o visual
-//   validate-viagem <viagem.json>        formato viagem miniatura (apresentador miniaturizado dentro do corpo)
+//   validate-viagem <viagem.json>        formato Miniatura Rodrigo (apresentador miniaturizado dentro do corpo)
 //   prompts-viagem <viagem.json> [--resolucao 720p|1080p] [--out prompts.md]   prompts das tomadas + narração + créditos estimados
 //   sync-viagem <viagem.json> <words.json> [--out plano.json]   início de cada cena e de cada rótulo na narração
 //   render-viagem <pasta> [viagem.json] [--previa 3,11,30]   exige roteiro revisado (prévias de quadros, não)
