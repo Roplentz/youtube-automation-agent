@@ -19,7 +19,7 @@ It researches topics, writes scripts, generates narration and visuals, assembles
 
 ## FisioTube · Conteúdo 2.0
 
-Para produzir um Reel com o apresentador em miniatura dentro do corpo, use a branch `feature/fisiotube-scientific-core`. O exemplo de lesão por pressão reúne o roteiro, as referências e os prompts por cena. O guia descreve a preparação da narração, a sincronização e a montagem.
+Para produzir um Reel no formato **Miniatura Rodrigo**, com o apresentador dentro do corpo, use a branch `feature/fisiotube-scientific-core`. O exemplo de lesão por pressão reúne o roteiro, as referências e os prompts por cena. O guia descreve a preparação da narração, a sincronização e a montagem.
 
 [Guia de produção](https://github.com/Roplentz/youtube-automation-agent/blob/feature/fisiotube-scientific-core/fisiotube/skills/viagem-miniatura-corpo/SKILL.md) · [Roteiro do iceberg](https://github.com/Roplentz/youtube-automation-agent/blob/feature/fisiotube-scientific-core/fisiotube/conteudo20/exemplo/viagem_iceberg.json) · [PR de integração](https://github.com/Roplentz/youtube-automation-agent/pull/13)
 
