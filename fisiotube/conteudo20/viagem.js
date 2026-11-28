@@ -1,5 +1,5 @@
 'use strict';
-// Formato "viagem miniatura": o apresentador encolhe e mostra por dentro do corpo como um mecanismo
+// Formato "Miniatura Rodrigo": o apresentador encolhe e mostra por dentro do corpo como um mecanismo
 // clínico acontece. Fora do corpo ele fala para a câmera (gravação real ou clone); dentro do corpo
 // ele só anda, aponta e reage, com a narração em off — sem lipsync para errar.
 //
@@ -122,7 +122,7 @@ function estimateCredits(doc,{resolucao='720p'}={}){
 }
 
 function promptsMarkdown(doc,plan){
- const l=[`# Prompts — ${doc.titulo}`,'',
+ const l=[`# Miniatura Rodrigo — Prompts — ${doc.titulo}`,'',
   'Gerar manualmente ou por agente, **somente depois de aprovar o custo** (rode estimate_only na plataforma).',
   'Ligue as fotos na porta `reference_images` (não em start_frame/end_frame) e confira que `generate_audio` está desligado.','',
   `Créditos estimados: tomadas ≈ ${plan.creditos_tomadas.toLocaleString('pt-BR')} · narração ≈ ${plan.creditos_tts.toLocaleString('pt-BR')}`,'',
